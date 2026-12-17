@@ -95,22 +95,26 @@ export function Screen({
 }: ScrollViewProps & { scroll?: boolean; padded?: boolean; edges?: ('top' | 'bottom')[]; contentStyle?: StyleProp<ViewStyle> }) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
+  // The top inset is applied to a fixed outer view so content never scrolls under the status bar.
+  const topInset = edges.includes('top') ? insets.top : 0;
   const pad: ViewStyle = {
-    paddingTop: edges.includes('top') ? insets.top + Spacing.two : Spacing.three,
+    paddingTop: edges.includes('top') ? Spacing.two : Spacing.three,
     paddingBottom: (edges.includes('bottom') ? insets.bottom : 0) + Spacing.six,
     paddingHorizontal: padded ? Spacing.three + 4 : 0,
   };
   const inner = <View style={[styles.contentWidth, contentStyle]}>{children}</View>;
-  if (!scroll) return <View style={[{ flex: 1, backgroundColor: c.background }, pad]}>{inner}</View>;
+  if (!scroll) return <View style={[{ flex: 1, backgroundColor: c.background, paddingTop: topInset }]}><View style={[{ flex: 1 }, pad]}>{inner}</View></View>;
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={pad}
-      showsVerticalScrollIndicator={false}
-      contentInsetAdjustmentBehavior="never"
-      {...rest}>
-      {inner}
-    </ScrollView>
+    <View style={{ flex: 1, backgroundColor: c.background, paddingTop: topInset }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={pad}
+        showsVerticalScrollIndicator={false}
+        contentInsetAdjustmentBehavior="never"
+        {...rest}>
+        {inner}
+      </ScrollView>
+    </View>
   );
 }
 

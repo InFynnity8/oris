@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import { Platform, type ColorValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/hooks/use-theme';
 
@@ -15,6 +16,9 @@ const tab = (title: string, icon: IconName, iconActive: IconName) => ({
 
 export default function TabLayout() {
   const c = useTheme();
+  // Size the bar explicitly around the system navigation area (gesture bar / 3-button nav).
+  const insets = useSafeAreaInsets();
+  const bottom = Math.max(insets.bottom, Platform.OS === 'web' ? 8 : 6);
   return (
     <Tabs
       screenOptions={{
@@ -25,7 +29,9 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: c.tabBar,
           borderTopColor: c.border,
-          height: Platform.OS === 'web' ? 64 : undefined,
+          height: 58 + bottom,
+          paddingTop: 6,
+          paddingBottom: bottom,
         },
       }}>
       <Tabs.Screen name="index" options={tab('Home', 'home-outline', 'home')} />
