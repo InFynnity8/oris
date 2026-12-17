@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { Alert, Platform, Share, Switch, View } from 'react-native';
 
+import { TopStats } from '@/components/top-stats';
 import { Card, GoldTile, IconButton, Ionicons, ListRow, ProgressBar, ProgressRing, Row, Screen, SectionHeader, Segmented, T, useHaptics, type IconName } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { ALL_LESSONS, LEVELS } from '@/data/curriculum';
@@ -63,7 +64,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <Screen>
+    <Screen header={<TopStats />}>
       <Row gap={14}>
         <ProgressRing progress={state.completedLessons.length / ALL_LESSONS.length} size={72} stroke={6}>
           <T variant="title" tone="primary">
