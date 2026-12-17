@@ -5,13 +5,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Card, IconTile, Ionicons, Row, Screen, T, type IconName } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
 import { TOOLS } from '@/data/tools';
+import { TopStats } from '@/components/top-stats';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function StudioScreen() {
   const c = useTheme();
   const [featured, ...rest] = TOOLS;
   return (
-    <Screen>
+    <Screen header={<TopStats />}>
       <T variant="display">Studio</T>
       <T tone="secondary" style={{ marginTop: 4 }}>
         Pro tools for daily practice.

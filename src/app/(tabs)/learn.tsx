@@ -1,3 +1,4 @@
+import { BlurTargetView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
@@ -6,7 +7,7 @@ import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withSeq
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TopStats } from '@/components/top-stats';
-import { Button, Card, Ionicons, Row, T, useHaptics, type IconName } from '@/components/ui';
+import { Button, Card, Glass, Ionicons, Row, T, useHaptics, type IconName } from '@/components/ui';
 import { LevelColors, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { MODULES, type Lesson, type Module } from '@/data/curriculum';
 import { QUIZZES } from '@/data/quizzes';
@@ -111,6 +112,8 @@ export default function LearnScreen() {
   const insets = useSafeAreaInsets();
   const { state } = useAppStore();
   const [selected, setSelected] = useState<string | null>(null);
+  const blurTarget = useRef<ComponentRef<typeof View>>(null);
+  const [headerH, setHeaderH] = useState(0);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const unitY = useRef<Record<string, number>>({});
   const pathY = useRef<Record<string, number>>({});
@@ -125,12 +128,8 @@ export default function LearnScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <View style={{ paddingTop: insets.top, paddingHorizontal: 16, backgroundColor: c.background, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }}>
-        <View style={{ width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' }}>
-          <TopStats />
-        </View>
-      </View>
-      <ScrollView ref={scroller} contentContainerStyle={{ paddingBottom: 80 }} showsVerticalScrollIndicator={false}>
+      <BlurTargetView ref={blurTarget} style={{ flex: 1, backgroundColor: c.background }}>
+      <ScrollView ref={scroller} contentContainerStyle={{ paddingTop: headerH, paddingBottom: 80 }} showsVerticalScrollIndicator={false}>
         <View style={{ width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', paddingHorizontal: 16 }}>
           {MODULES.map((mod, mi) => {
             const unlocked = unitUnlocked(state, mod);
@@ -216,6 +215,12 @@ export default function LearnScreen() {
           </Card>
         </View>
       </ScrollView>
+      </BlurTargetView>
+      <Glass target={blurTarget} edge="bottom" style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: insets.top, paddingHorizontal: 16 }}>
+        <View style={{ width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', paddingBottom: 4 }} onLayout={(e) => setHeaderH(e.nativeEvent.layout.height + insets.top)}>
+          <TopStats />
+        </View>
+      </Glass>
       <View pointerEvents="box-none" style={styles.fabWrap}>
         <Button size="md" icon="locate" title="Jump to current" variant="secondary" onPress={() => jump()} />
       </View>

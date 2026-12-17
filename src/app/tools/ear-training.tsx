@@ -126,7 +126,9 @@ export default function EarTraining() {
   };
 
   return (
-    <Screen edges={['bottom']}>
+    <Screen
+      edges={['bottom']}
+      footer={picked ? <Button title="Next question" icon="arrow-forward" onPress={() => next()} /> : undefined}>
       <Segmented<Mode>
         options={[
           { label: 'Intervals', value: 'interval' },
@@ -212,7 +214,6 @@ export default function EarTraining() {
             {picked === q.answer ? 'Correct! ' : 'Not quite. '}
             {q.reveal}
           </T>
-          <Button style={{ marginTop: Spacing.three }} title="Next question" icon="arrow-forward" onPress={() => next()} />
         </>
       ) : null}
 

@@ -91,7 +91,9 @@ export default function MetronomeScreen() {
   };
 
   return (
-    <Screen edges={['bottom']}>
+    <Screen
+      edges={['bottom']}
+      footer={<Button title={track.playing ? 'Stop' : 'Start'} icon={track.playing ? 'stop' : 'play'} variant={track.playing ? 'secondary' : 'gold'} onPress={toggle} />}>
       <Card style={{ alignItems: 'center', paddingVertical: Spacing.four }}>
         {/* Beat lights */}
         <Row gap={10} style={{ marginBottom: Spacing.three }}>
@@ -132,7 +134,6 @@ export default function MetronomeScreen() {
         </Row>
       </Card>
 
-      <Button style={{ marginTop: Spacing.three }} title={track.playing ? 'Stop' : 'Start'} icon={track.playing ? 'stop' : 'play'} variant={track.playing ? 'secondary' : 'gold'} onPress={toggle} />
 
       <SectionHeader title="Time signature" />
       <Row gap={8} style={{ flexWrap: 'wrap' }}>

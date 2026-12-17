@@ -51,7 +51,16 @@ export default function HarmonyLab() {
   const restart = () => track.play(build.key, build.events, { length: build.length, loop: true });
 
   return (
-    <Screen edges={['bottom']}>
+    <Screen
+      edges={['bottom']}
+      footer={
+        <Button
+          title={track.playing ? 'Stop' : 'Play progression'}
+          icon={track.playing ? 'stop' : 'play'}
+          variant={track.playing ? 'secondary' : 'gold'}
+          onPress={() => (track.playing ? track.stop() : restart())}
+        />
+      }>
       <T tone="secondary">Hear the gospel 3-part stack, solo your part, then mute it and sing it yourself.</T>
 
       {/* Part chart */}
@@ -94,13 +103,6 @@ export default function HarmonyLab() {
         ))}
       </Card>
 
-      <Button
-        style={{ marginTop: Spacing.three }}
-        title={track.playing ? 'Stop' : 'Play progression'}
-        icon={track.playing ? 'stop' : 'play'}
-        variant={track.playing ? 'secondary' : 'gold'}
-        onPress={() => (track.playing ? track.stop() : restart())}
-      />
 
       <SectionHeader title="My part" />
       <Segmented<Part>
@@ -133,7 +135,7 @@ export default function HarmonyLab() {
         {PROGRESSIONS.map((p) => (
           <Card
             key={p.id}
-            onPress={() => {
+          onPress={() => {
               track.stop();
               setProgId(p.id);
             }}
@@ -155,7 +157,7 @@ export default function HarmonyLab() {
             key={n}
             label={n}
             selected={keyPc === i}
-            onPress={() => {
+          onPress={() => {
               track.stop();
               setKeyPc(i);
             }}
@@ -168,7 +170,7 @@ export default function HarmonyLab() {
             key={b}
             label={`${b} BPM`}
             selected={bpm === b}
-            onPress={() => {
+          onPress={() => {
               track.stop();
               setBpm(b);
             }}

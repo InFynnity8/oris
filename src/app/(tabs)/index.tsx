@@ -55,13 +55,17 @@ export default function HomeScreen() {
   const practiced = new Set(state.practiceDays);
 
   return (
-    <Screen>
-      <TopStats />
-      <View style={{ marginTop: Spacing.two, marginBottom: Spacing.three }}>
-        <T variant="callout" tone="secondary">
-          {greeting()}
-          {state.name ? `, ${state.name}` : ''}
-        </T>
+    <Screen
+      header={
+        <>
+          <TopStats />
+          <T variant="callout" tone="secondary" style={{ marginTop: 4 }} numberOfLines={1}>
+            {greeting()}
+            {state.name ? `, ${state.name}` : ''}
+          </T>
+        </>
+      }>
+      <View style={{ marginBottom: Spacing.three }}>
         <T variant="display">Let&apos;s sing.</T>
       </View>
 

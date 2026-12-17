@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
+import { BlurTargetView, BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ComponentProps, ReactNode } from 'react';
+import { useRef, useState, type ComponentProps, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -22,7 +23,7 @@ import Svg, { Circle, Defs, Stop, LinearGradient as SvgGradient } from 'react-na
 
 import { LevelColors, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import type { Level } from '@/data/types';
-import { useTheme } from '@/hooks/use-theme';
+import { useResolvedScheme, useTheme } from '@/hooks/use-theme';
 import { useAppStore } from '@/state/app-store';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -85,35 +86,118 @@ const type = StyleSheet.create({
 /* Layout                                                              */
 /* ------------------------------------------------------------------ */
 
+type BlurTarget = RefObject<ComponentRef<typeof View> | null>;
+
+/**
+ * Frosted-glass surface: a real blur of whatever scrolls behind it (Android blurs the
+ * `target` BlurTargetView), with a translucent theme tint and a hairline edge.
+ */
+export function Glass({ target, edge, style, children }: { target?: BlurTarget; edge?: 'top' | 'bottom'; style?: StyleProp<ViewStyle>; children?: ReactNode }) {
+  const c = useTheme();
+  const dark = useResolvedScheme() === 'dark';
+  return (
+    <View
+      style={[
+        { overflow: 'hidden' },
+        edge === 'top' && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border },
+        edge === 'bottom' && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
+        style,
+      ]}>
+      <BlurView
+        style={StyleSheet.absoluteFill}
+        intensity={Platform.OS === 'ios' ? 60 : 80}
+        tint={Platform.OS === 'ios' ? (dark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight') : dark ? 'dark' : 'light'}
+        blurTarget={target}
+        blurMethod="dimezisBlurViewSdk31Plus"
+        blurReductionFactor={3}
+      />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.background + (dark ? '99' : 'A6') }]} />
+      {children}
+    </View>
+  );
+}
+
+/**
+ * Page scaffold. `header` is a pinned glass bar the content scrolls beneath (pass a
+ * function to react to the scrolled state), and `footer` is a floating glass action bar
+ * so primary actions stay within thumb reach wherever the user has scrolled to.
+ */
 export function Screen({
   children,
   scroll = true,
   padded = true,
   edges = ['top'],
   contentStyle,
+  header,
+  footer,
+  onScroll,
   ...rest
-}: ScrollViewProps & { scroll?: boolean; padded?: boolean; edges?: ('top' | 'bottom')[]; contentStyle?: StyleProp<ViewStyle> }) {
+}: ScrollViewProps & {
+  scroll?: boolean;
+  padded?: boolean;
+  edges?: ('top' | 'bottom')[];
+  contentStyle?: StyleProp<ViewStyle>;
+  header?: ReactNode | ((scrolled: boolean) => ReactNode);
+  footer?: ReactNode;
+}) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
-  // The top inset is applied to a fixed outer view so content never scrolls under the status bar.
+  const target = useRef<ComponentRef<typeof View>>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [headerH, setHeaderH] = useState(0);
+  const [footerH, setFooterH] = useState(0);
   const topInset = edges.includes('top') ? insets.top : 0;
+  const bottomInset = edges.includes('bottom') ? insets.bottom : 0;
+  const hPad = padded ? Spacing.three + 4 : 0;
   const pad: ViewStyle = {
-    paddingTop: edges.includes('top') ? Spacing.two : Spacing.three,
-    paddingBottom: (edges.includes('bottom') ? insets.bottom : 0) + Spacing.six,
-    paddingHorizontal: padded ? Spacing.three + 4 : 0,
+    // With a glass header the content starts under it (and scrolls beneath it); otherwise
+    // the status-bar inset is a fixed opaque strip so nothing scrolls under the clock.
+    paddingTop: header ? headerH + Spacing.two : edges.includes('top') ? Spacing.two : Spacing.three,
+    paddingBottom: footer ? footerH + Spacing.three : bottomInset + Spacing.six,
+    paddingHorizontal: hPad,
   };
   const inner = <View style={[styles.contentWidth, contentStyle]}>{children}</View>;
-  if (!scroll) return <View style={[{ flex: 1, backgroundColor: c.background, paddingTop: topInset }]}><View style={[{ flex: 1 }, pad]}>{inner}</View></View>;
+  const headerNode = header ? (
+    <Glass target={target} edge={scrolled ? 'bottom' : undefined} style={[styles.header, { paddingTop: topInset, paddingHorizontal: hPad }]}>
+      <View style={[styles.contentWidth, { paddingBottom: Spacing.two }]} onLayout={(e) => setHeaderH(e.nativeEvent.layout.height + topInset)}>
+        {typeof header === 'function' ? header(scrolled) : header}
+      </View>
+    </Glass>
+  ) : null;
+  const footerNode = footer ? (
+    <Glass target={target} edge="top" style={styles.footer}>
+      <View
+        style={{ paddingTop: Spacing.three, paddingHorizontal: Spacing.three + 4, paddingBottom: Math.max(bottomInset, Spacing.two) + Spacing.two }}
+        onLayout={(e) => setFooterH(e.nativeEvent.layout.height)}>
+        <View style={styles.contentWidth}>{footer}</View>
+      </View>
+    </Glass>
+  ) : null;
+  const body = scroll ? (
+    <ScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={pad}
+      showsVerticalScrollIndicator={false}
+      contentInsetAdjustmentBehavior="never"
+      scrollEventThrottle={32}
+      onScroll={(e) => {
+        const next = e.nativeEvent.contentOffset.y > 4;
+        if (next !== scrolled) setScrolled(next);
+        onScroll?.(e);
+      }}
+      {...rest}>
+      {inner}
+    </ScrollView>
+  ) : (
+    <View style={[{ flex: 1 }, pad]}>{inner}</View>
+  );
   return (
-    <View style={{ flex: 1, backgroundColor: c.background, paddingTop: topInset }}>
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={pad}
-        showsVerticalScrollIndicator={false}
-        contentInsetAdjustmentBehavior="never"
-        {...rest}>
-        {inner}
-      </ScrollView>
+    <View style={{ flex: 1, backgroundColor: c.background, paddingTop: header ? 0 : topInset }}>
+      <BlurTargetView ref={target} style={{ flex: 1, backgroundColor: c.background }}>
+        {body}
+      </BlurTargetView>
+      {headerNode}
+      {footerNode}
     </View>
   );
 }
@@ -435,4 +519,6 @@ export function Bullet({ children, style }: { children: ReactNode; style?: Style
 
 const styles = StyleSheet.create({
   contentWidth: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
+  header: { position: 'absolute', left: 0, right: 0, top: 0 },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0 },
 });

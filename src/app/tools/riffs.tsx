@@ -64,7 +64,16 @@ export default function RiffBuilder() {
   }, [run, root, speed]);
 
   return (
-    <Screen edges={['bottom']}>
+    <Screen
+      edges={['bottom']}
+      footer={
+        <Button
+          title={track.playing ? 'Stop' : 'Listen & repeat'}
+          icon={track.playing ? 'stop' : 'play'}
+          variant={track.playing ? 'secondary' : 'gold'}
+          onPress={() => (track.playing ? track.stop() : track.play(build.key, build.events, { length: build.length }))}
+        />
+      }>
       <T tone="secondary">Listen, then sing it back in the gap. Master it at 50% before speeding up.</T>
 
       <Card style={{ marginTop: Spacing.three }}>
@@ -89,13 +98,6 @@ export default function RiffBuilder() {
         </ScrollView>
       </Card>
 
-      <Button
-        style={{ marginTop: Spacing.three }}
-        title={track.playing ? 'Stop' : 'Listen & repeat'}
-        icon={track.playing ? 'stop' : 'play'}
-        variant={track.playing ? 'secondary' : 'gold'}
-        onPress={() => (track.playing ? track.stop() : track.play(build.key, build.events, { length: build.length }))}
-      />
 
       <SectionHeader title="Speed" />
       <Segmented options={SPEEDS} value={speed} onChange={(v) => { track.stop(); setSpeed(v); }} />

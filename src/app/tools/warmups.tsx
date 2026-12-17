@@ -91,12 +91,11 @@ export default function WarmupsScreen() {
 
   if (!w || !plan) {
     return (
-      <Screen edges={['bottom']}>
+      <Screen edges={['bottom']} footer={<Button title="Start today's routine" icon="flame" onPress={() => { setRoutineOn(true); setRoutineIdx(0); setSelected(dailyRoutine(state.level)[0]); }} />}>
         <T variant="callout" tone="secondary">
           Keyed for
         </T>
         <View style={{ marginTop: 8 }}>{voicePicker}</View>
-        <Button style={{ marginTop: Spacing.three }} title="Start today's routine" icon="flame" onPress={() => { setRoutineOn(true); setRoutineIdx(0); setSelected(dailyRoutine(state.level)[0]); }} />
         {CATEGORIES.map((cat) => {
           const items = WARMUPS.filter((x) => x.category === cat);
           if (!items.length) return null;

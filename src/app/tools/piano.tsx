@@ -64,7 +64,14 @@ export default function PianoScreen() {
   };
 
   return (
-    <Screen edges={['bottom']}>
+    <Screen
+      edges={['bottom']}
+      footer={
+        <Row gap={10}>
+          <Button style={{ flex: 1 }} size="md" variant="secondary" icon="musical-notes" title="Play scale" onPress={playScale} />
+          <Button style={{ flex: 1 }} size="md" variant={drone.playing ? 'gold' : 'secondary'} icon={drone.playing ? 'stop' : 'infinite'} title={drone.playing ? 'Stop drone' : 'Drone'} onPress={toggleDrone} />
+        </Row>
+      }>
       <Card style={{ alignItems: 'center' }}>
         <T variant="overline" tone="tertiary">
           Last note
@@ -104,11 +111,7 @@ export default function PianoScreen() {
         onChange={setLabels}
       />
 
-      <Row gap={10} style={{ marginTop: Spacing.four }}>
-        <Button style={{ flex: 1 }} size="md" variant="secondary" icon="musical-notes" title="Play scale" onPress={playScale} />
-        <Button style={{ flex: 1 }} size="md" variant={drone.playing ? 'gold' : 'secondary'} icon={drone.playing ? 'stop' : 'infinite'} title={drone.playing ? 'Stop drone' : 'Drone'} onPress={toggleDrone} />
-      </Row>
-      <T variant="caption" tone="tertiary" style={{ marginTop: 10, textAlign: 'center' }}>
+      <T variant="caption" tone="tertiary" style={{ marginTop: Spacing.four, textAlign: 'center' }}>
         Sing scales and runs over the drone to train your intonation against the key centre.
       </T>
     </Screen>

@@ -124,7 +124,16 @@ export default function TunerScreen() {
   const inTune = reading && Math.abs(shownCents) <= 10;
 
   return (
-    <Screen edges={['bottom']}>
+    <Screen
+      edges={['bottom']}
+      footer={
+        <Button
+          title={listening ? 'Stop listening' : 'Start listening'}
+          icon={listening ? 'stop' : 'mic'}
+          variant={listening ? 'secondary' : 'gold'}
+          onPress={() => (listening ? stop() : start())}
+        />
+      }>
       <Segmented
         options={[
           { label: 'Free tuning', value: 'free' as const },
@@ -193,13 +202,6 @@ export default function TunerScreen() {
         </T>
       ) : null}
 
-      <Button
-        style={{ marginTop: Spacing.four }}
-        title={listening ? 'Stop listening' : 'Start listening'}
-        icon={listening ? 'stop' : 'mic'}
-        variant={listening ? 'secondary' : 'gold'}
-        onPress={() => (listening ? stop() : start())}
-      />
       <T variant="caption" tone="tertiary" style={{ textAlign: 'center', marginTop: 10 }}>
         Green = within 10 cents. A smooth wave on the trail is healthy vibrato.
       </T>

@@ -38,7 +38,20 @@ export default function LessonScreen() {
   };
 
   return (
-    <Screen edges={['bottom']}>
+    <Screen
+      edges={['bottom']}
+      footer={
+        <View style={{ gap: 10 }}>
+          {done ? (
+            <>
+              {nextL ? <Button title={`Next: ${nextL.title}`} icon="arrow-forward" onPress={() => router.replace({ pathname: '/lesson/[id]', params: { id: nextL.id } })} /> : null}
+              {hasQuiz ? <Button title={`Practise again · ${'★'.repeat(state.lessonStars[lesson.id] ?? 1)}`} variant="secondary" icon="refresh" onPress={complete} /> : null}
+            </>
+          ) : (
+            <Button title={hasQuiz ? 'Take the lesson check' : 'Complete lesson'} icon={hasQuiz ? 'school' : 'checkmark-circle'} onPress={complete} />
+          )}
+        </View>
+      }>
       <Stack.Screen options={{ title: mod?.title ?? '' }} />
       <Row gap={8}>
         <LevelBadge level={lesson.level} />
@@ -162,17 +175,6 @@ export default function LessonScreen() {
           </View>
         </>
       ) : null}
-
-      <View style={{ marginTop: Spacing.five, gap: 10 }}>
-        {done ? (
-          <>
-            {nextL ? <Button title={`Next: ${nextL.title}`} icon="arrow-forward" onPress={() => router.replace({ pathname: '/lesson/[id]', params: { id: nextL.id } })} /> : null}
-            {hasQuiz ? <Button title={`Practise again · ${'★'.repeat(state.lessonStars[lesson.id] ?? 1)}`} variant="secondary" icon="refresh" onPress={complete} /> : null}
-          </>
-        ) : (
-          <Button title={hasQuiz ? 'Take the lesson check' : 'Complete lesson'} icon={hasQuiz ? 'school' : 'checkmark-circle'} onPress={complete} />
-        )}
-      </View>
     </Screen>
   );
 }
