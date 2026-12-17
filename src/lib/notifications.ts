@@ -34,13 +34,15 @@ export const WEEKLY_MESSAGES: { title: string; body: string; url: string }[] = [
 export async function ensureNotificationPermission(): Promise<boolean> {
   if (Platform.OS === 'web') return false;
   if (Platform.OS === 'android') {
+    // A channel failure (e.g. inside Expo Go) must not block permission or scheduling:
+    // Android falls back to the default channel.
     await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL, {
       name: 'Practice reminders',
       // eslint-disable-next-line import/namespace -- re-exported enum the resolver can't follow
       importance: Notifications.AndroidImportance.HIGH,
       lightColor: '#F5B820',
       vibrationPattern: [0, 200, 120, 200],
-    });
+    }).catch(() => null);
   }
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;

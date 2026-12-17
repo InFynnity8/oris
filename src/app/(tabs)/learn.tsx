@@ -222,7 +222,14 @@ export default function LearnScreen() {
         </View>
       </Glass>
       <View pointerEvents="box-none" style={styles.fabWrap}>
-        <Button size="md" icon="locate" title="Jump to current" variant="secondary" onPress={() => jump()} />
+        <Button
+          size="md"
+          icon="locate"
+          title="Jump to current"
+          variant="secondary"
+          style={{ backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}
+          onPress={() => jump()}
+        />
       </View>
     </View>
   );

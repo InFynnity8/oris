@@ -105,7 +105,22 @@ export default function RangeTest() {
   const setCapture = phase === 'low' ? setLow : setHigh;
 
   return (
-    <Screen edges={['bottom']}>
+    <Screen
+      edges={['bottom']}
+      footer={
+        phase === 'intro' ? (
+          <Button title="Start the test" icon="mic" onPress={() => begin('low')} />
+        ) : phase === 'result' ? (
+          best ? <Button title={`Save as ${best.name}`} icon="checkmark-circle" onPress={save} /> : undefined
+        ) : (
+          <Button
+            title={phase === 'low' ? 'Next: highest note' : 'See my result'}
+            icon="arrow-forward"
+            disabled={capture == null}
+            onPress={() => (phase === 'low' ? begin('high') : finish())}
+          />
+        )
+      }>
       {phase === 'intro' && (
         <>
           <Row gap={14}>
@@ -134,7 +149,6 @@ export default function RangeTest() {
               <Ionicons name="open-outline" size={18} color={c.primary} />
             </Row>
           </Card>
-          <Button style={{ marginTop: Spacing.four }} title="Start the test" icon="mic" onPress={() => begin('low')} />
           {error ? (
             <T tone="danger" style={{ marginTop: 10, textAlign: 'center' }}>
               {error}
@@ -183,14 +197,7 @@ export default function RangeTest() {
           </Card>
 
           <Button
-            style={{ marginTop: Spacing.four }}
-            title={phase === 'low' ? 'Next: highest note' : 'See my result'}
-            icon="arrow-forward"
-            disabled={capture == null}
-            onPress={() => (phase === 'low' ? begin('high') : finish())}
-          />
-          <Button
-            style={{ marginTop: 8 }}
+            style={{ marginTop: Spacing.two }}
             variant="ghost"
             title="Reset this step"
             onPress={() => {
@@ -234,8 +241,7 @@ export default function RangeTest() {
             </Card>
           ) : null}
 
-          <Button style={{ marginTop: Spacing.four }} title={`Save as ${best.name}`} icon="checkmark-circle" onPress={save} />
-          <Button style={{ marginTop: 8 }} variant="ghost" title="Retake the test" onPress={() => { setLow(null); setHigh(null); setPhase('intro'); }} />
+          <Button style={{ marginTop: Spacing.three }} variant="ghost" title="Retake the test" onPress={() => { setLow(null); setHigh(null); setPhase('intro'); }} />
         </>
       )}
 

@@ -129,7 +129,7 @@ export default function Onboarding() {
                     <Card
                       key={l.id}
                       onPress={() => setLevel(l.id)}
-                      style={{ borderColor: active ? c.primary : c.border, borderWidth: active ? 2 : StyleSheet.hairlineWidth }}>
+                      style={{ borderColor: active ? c.primary : c.border, borderWidth: 2 }}>
                       <Row style={{ justifyContent: 'space-between' }}>
                         <View>
                           <T variant="subheading">{l.label}</T>

@@ -17,7 +17,7 @@ export default function ModuleScreen() {
   const completed = mod.lessons.filter((l) => done.has(l.id)).length;
 
   return (
-    <Screen edges={[]}>
+    <Screen edges={['bottom']}>
       <Stack.Screen options={{ title: mod.title }} />
       <Row gap={14} align="flex-start">
         <GoldTile icon={mod.icon as IconName} size={60} />
