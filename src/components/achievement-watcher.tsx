@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
-import Animated, { FadeInUp, ZoomIn } from 'react-native-reanimated';
+import Animated, { Easing, FadeInUp, ZoomIn } from 'react-native-reanimated';
 
 import { Confetti } from '@/components/confetti';
 import { Button, Ionicons, T, useHaptics } from '@/components/ui';
@@ -20,7 +20,8 @@ export function AchievementWatcher() {
   const [showing, setShowing] = useState<Achievement | null>(null);
 
   const pending = state.onboarded ? unlockedAchievements(state).find((a) => !state.achievementsSeen.includes(a.id)) : undefined;
-  const inQuiz = pathname.startsWith('/quiz');
+  // Never interrupt a quiz or the first-run tour.
+  const inQuiz = pathname.startsWith('/quiz') || pathname.startsWith('/tour');
 
   useEffect(() => {
     if (!pending || showing || inQuiz) return;
@@ -42,7 +43,7 @@ export function AchievementWatcher() {
       <View style={styles.backdrop}>
         <Confetti count={28} />
         {showing ? (
-          <Animated.View entering={ZoomIn.springify().damping(14)} style={[styles.card, { backgroundColor: c.surface }]}>
+          <Animated.View entering={ZoomIn.duration(320).easing(Easing.out(Easing.cubic))} style={[styles.card, { backgroundColor: c.surface }]}>
             <T variant="overline" tone="primary">
               Achievement unlocked
             </T>

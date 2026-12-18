@@ -1,7 +1,7 @@
 import { requestRecordingPermissionsAsync, useAudioStream, type AudioStreamBuffer } from 'expo-audio';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { configureAudio } from '@/lib/audio-engine';
+import { setRecordingEnabled } from '@/lib/audio-engine';
 import { describeFrequency } from '@/lib/music';
 import { AnalysisWindow, detectPitch, PitchSmoother, toMonoFloat } from '@/lib/pitch';
 
@@ -69,7 +69,7 @@ export function usePitchDetector({ a4 = 440, onReading }: Options = {}) {
         setError('Microphone access is needed to hear you sing. Enable it in Settings.');
         return false;
       }
-      await configureAudio();
+      await setRecordingEnabled(true);
       windowRef.current = null;
       await stream.start();
       setListening(true);
@@ -84,6 +84,7 @@ export function usePitchDetector({ a4 = 440, onReading }: Options = {}) {
     try {
       stream.stop();
     } catch {}
+    void setRecordingEnabled(false);
     setListening(false);
     setReading(null);
     setLevel(0);
@@ -93,6 +94,7 @@ export function usePitchDetector({ a4 = 440, onReading }: Options = {}) {
     try {
       stream.stop();
     } catch {}
+    void setRecordingEnabled(false);
   }, [stream]);
 
   return { reading, level, listening, error, start, stop };

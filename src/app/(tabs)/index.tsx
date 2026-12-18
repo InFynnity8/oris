@@ -1,7 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { FirstSteps } from '@/components/first-steps';
 import { TopStats } from '@/components/top-stats';
 import { Card, GoldTile, IconTile, Ionicons, LevelBadge, ProgressBar, ProgressRing, Row, Screen, SectionHeader, T, type IconName } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
@@ -24,6 +26,9 @@ const TIPS = [
   'Clap on 2 and 4. That backbeat is the heartbeat of gospel.',
 ];
 
+/** The first-run tour opens once per launch at most, even if Home re-mounts. */
+let tourOpenedThisLaunch = false;
+
 function greeting() {
   const h = new Date().getHours();
   return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
@@ -33,6 +38,15 @@ export default function HomeScreen() {
   const c = useTheme();
   const { state } = useAppStore();
   const rank = rankFor(state.xp);
+
+  // New singers get the guided tour the first time they land on Home.
+  useEffect(() => {
+    if (state.tourSeen || tourOpenedThisLaunch) return;
+    tourOpenedThisLaunch = true;
+    const t = setTimeout(() => router.push('/tour'), 400);
+    return () => clearTimeout(t);
+  }, [state.tourSeen]);
+
   const quests: { title: string; icon: IconName; value: number; target: number }[] = [
     { title: `Earn ${state.dailyGoal} XP`, icon: 'flash', value: xpToday(state), target: state.dailyGoal },
     { title: 'Complete a lesson', icon: 'school', value: dailyCount(state, 'lessons'), target: 1 },
@@ -59,15 +73,28 @@ export default function HomeScreen() {
       header={
         <>
           <TopStats />
-          <T variant="callout" tone="secondary" style={{ marginTop: 4 }} numberOfLines={1}>
-            {greeting()}
-            {state.name ? `, ${state.name}` : ''}
-          </T>
+          <Row style={{ marginTop: 4, justifyContent: 'space-between' }}>
+            <T variant="callout" tone="secondary" style={{ flex: 1 }} numberOfLines={1}>
+              {greeting()}
+              {state.name ? `, ${state.name}` : ''}
+            </T>
+            <Pressable onPress={() => router.push('/tour')} hitSlop={10} accessibilityRole="button" accessibilityLabel="How Oris works">
+              <Row gap={4}>
+                <Ionicons name="help-circle-outline" size={17} color={c.primary} />
+                <T variant="callout" tone="primary" style={{ fontWeight: '700' }}>
+                  How Oris works
+                </T>
+              </Row>
+            </Pressable>
+          </Row>
         </>
       }>
       <View style={{ marginBottom: Spacing.three }}>
         <T variant="display">Let&apos;s sing.</T>
       </View>
+
+      {/* Guided first steps for new singers (hides itself when done) */}
+      <FirstSteps />
 
       {/* Hero: today's session */}
       <Pressable onPress={() => router.push({ pathname: '/tools/warmups', params: { routine: '1' } })} style={({ pressed }) => [{ opacity: pressed ? 0.92 : 1 }]}>

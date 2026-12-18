@@ -14,12 +14,26 @@ A gamified vocal-training app for gospel singers of every level. It covers range
 ![Platforms](https://img.shields.io/badge/platforms-Android_·_iOS_·_Web-F5B820)
 ![License](https://img.shields.io/badge/license-MIT-F5B820)
 
+[![Download for Android](https://img.shields.io/github/v/release/InFynnity8/oris?label=Download%20APK&logo=android&logoColor=1E1708&color=F5B820&style=for-the-badge)](https://github.com/InFynnity8/oris/releases/latest)
+
 </div>
 
 ---
 
+## Download
+
+**Android:** download the latest APK from **[GitHub Releases](https://github.com/InFynnity8/oris/releases/latest)**.
+The current version is [v1.0.0](https://github.com/InFynnity8/oris/releases/tag/v1.0.0) ([direct APK link](https://github.com/InFynnity8/oris/releases/download/v1.0.0/oris-1.0.0.apk)).
+
+1. Open the link on your Android phone and download `oris-<version>.apk`.
+2. Tap the file. If Android asks, allow installs from your browser or file manager.
+3. Open **Oris**. The first launch asks for your name, level and goals, then walks you through the app.
+
+To update, install the newer APK over the old one. Your progress is kept.
+
 ## Contents
 
+- [Download](#download)
 - [Features](#features)
 - [The learning path](#the-learning-path)
 - [Studio tools](#studio-tools)
@@ -35,6 +49,7 @@ A gamified vocal-training app for gospel singers of every level. It covers range
 
 | | |
 |---|---|
+| 🧭 **Guided first run** | A swipeable walkthrough shows every part of the app on first launch (replay it anytime from **How Oris works** on Home), and a *Start here* checklist leads new singers through their first voice test, warm-up, lesson and ear drill |
 | 🗺️ **Learning path** | A winding, unlockable road map of **11 units and 45 lessons**, from Beginner to Pro, with unit trophies |
 | 🎯 **Lesson checks** | A 3-question quiz after every lesson. Some questions are audio. Missed questions come back at the end, and you earn **1–3 stars** |
 | ⚡ **XP, ranks & daily goals** | Earn XP for lessons, practice minutes and ear training. Climb 7 ranks from *Choir Rookie* to *Gospel Legend*. Pick a daily goal from Casual to Intense |
@@ -138,6 +153,17 @@ npx eas-cli@latest submit --platform android                       # upload to G
 
 iOS builds need an Apple Developer account. EAS asks for credentials on the first iOS build.
 
+### Publishing a GitHub release
+
+[`.github/workflows/release.yml`](.github/workflows/release.yml) publishes a release whenever a version tag is pushed. Put the release notes and the APK link from the finished EAS build in the tag message:
+
+```bash
+git tag -a v1.0.1 --cleanup=verbatim -F notes.md   # notes.md ends with the https://expo.dev/artifacts/...apk link
+git push origin v1.0.1
+```
+
+The workflow downloads the APK, attaches it as `oris-<version>.apk` and uses the rest of the message as the release notes. It runs on GitHub's own token, so no local GitHub CLI login is needed.
+
 ## Push notifications
 
 - **Local practice reminders** work out of the box. One is scheduled per weekday at the time you choose (*Profile → Practice reminders*), each with its own coaching message, and tapping it opens the matching screen.
@@ -159,8 +185,9 @@ src/
 │   ├── quiz/[id].tsx         # Duolingo-style lesson check + results
 │   ├── module/[id].tsx       # unit guidebook
 │   ├── onboarding.tsx
+│   ├── tour.tsx              # first-run walkthrough (replay: Home → How Oris works)
 │   └── library.tsx           # videos, books, listening lists
-├── components/               # UI kit, keyboard, confetti, achievement pop-up, top stats bar
+├── components/               # UI kit (glass header/footer), keyboard, confetti, achievement pop-up, top stats bar, first-steps checklist
 ├── data/                     # curriculum, quizzes, warm-ups, voice types, tools
 ├── hooks/                    # theme, pitch detector, track player / practice timer
 ├── lib/                      # pitch (YIN), synth, audio engine, music theory, harmony, gamification, notifications

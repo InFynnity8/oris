@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown, FadeInUp, SlideInDown, ZoomIn } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown, FadeInUp, SlideInDown, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Confetti } from '@/components/confetti';
@@ -105,7 +105,7 @@ export default function QuizScreen() {
         <Confetti />
         <View style={[styles.wrap, { paddingTop: insets.top + Spacing.five, paddingBottom: insets.bottom + Spacing.four }]}>
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <Animated.View entering={ZoomIn.springify().damping(12)}>
+            <Animated.View entering={ZoomIn.duration(380).easing(Easing.out(Easing.cubic))}>
               <LinearGradient colors={c.gradient} style={styles.trophy}>
                 <Ionicons name="trophy" size={64} color={c.onPrimary} />
               </LinearGradient>
@@ -223,8 +223,12 @@ export default function QuizScreen() {
 
       {/* Bottom bar / feedback sheet */}
       {checked ? (
-        <Animated.View entering={SlideInDown.springify().damping(16)} style={[styles.sheet, { backgroundColor: correct ? c.success + '22' : c.danger + '22', paddingBottom: insets.bottom + Spacing.three }]}>
-          <View style={styles.sheetInner}>
+        <Animated.View
+          entering={SlideInDown.duration(260).easing(Easing.out(Easing.cubic))}
+          style={[styles.sheet, { backgroundColor: c.background, borderTopWidth: 2, borderTopColor: correct ? c.success : c.danger, paddingBottom: insets.bottom + Spacing.three }]}>
+          {/* Opaque sheet with a tint layer, so the options behind never show through. */}
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: (correct ? c.success : c.danger) + '1F' }]} />
+          <Animated.View entering={FadeIn.duration(200).delay(120)} style={styles.sheetInner}>
             <Row gap={10}>
               <Ionicons name={correct ? 'checkmark-circle' : 'close-circle'} size={30} color={correct ? c.success : c.danger} />
               <T variant="heading" style={{ color: correct ? c.success : c.danger }}>
@@ -240,7 +244,7 @@ export default function QuizScreen() {
               {item.q.explain}
             </T>
             <Button style={{ marginTop: Spacing.three }} title="Continue" variant={correct ? 'gold' : 'danger'} onPress={next} />
-          </View>
+          </Animated.View>
         </Animated.View>
       ) : (
         <View style={[styles.sheet, { paddingBottom: insets.bottom + Spacing.three, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border, backgroundColor: c.background }]}>

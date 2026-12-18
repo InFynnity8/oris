@@ -86,6 +86,7 @@ function RootNavigator() {
           <Stack.Screen name="tools/harmony" options={{ title: 'Harmony Lab' }} />
           <Stack.Screen name="tools/riffs" options={{ title: 'Riff Builder' }} />
           <Stack.Screen name="library" options={{ title: 'Library' }} />
+          <Stack.Screen name="tour" options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade_from_bottom' }} />
         </Stack.Protected>
         <Stack.Protected guard={!state.onboarded}>
           <Stack.Screen name="onboarding" options={{ headerShown: false }} />

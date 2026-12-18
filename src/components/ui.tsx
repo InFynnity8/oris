@@ -284,7 +284,7 @@ export function Button({
   const c = useTheme();
   const h = useHaptics();
   const height = size === 'lg' ? 54 : 44;
-  const fg = variant === 'gold' ? c.onPrimary : variant === 'danger' ? c.danger : variant === 'ghost' ? c.primary : c.text;
+  const fg = variant === 'gold' ? c.onPrimary : variant === 'danger' ? '#FFFFFF' : variant === 'ghost' ? c.primary : c.text;
   const content = (
     <Row gap={8} style={{ justifyContent: 'center', height, paddingHorizontal: Spacing.four }}>
       {loading ? <ActivityIndicator color={fg} /> : icon ? <Ionicons name={icon} size={size === 'lg' ? 20 : 18} color={fg} /> : null}
@@ -302,7 +302,7 @@ export function Button({
       style={({ pressed }) => [
         { borderRadius: Radius.pill, overflow: 'hidden', opacity: disabled ? 0.45 : pressed ? 0.88 : 1 },
         variant === 'secondary' && { backgroundColor: c.backgroundElement },
-        variant === 'danger' && { backgroundColor: c.backgroundElement },
+        variant === 'danger' && { backgroundColor: c.danger },
         pressed && { transform: [{ scale: 0.98 }] },
         style,
       ]}>

@@ -29,6 +29,10 @@ export const DAILY_GOALS = [
 export type AppState = {
   hydrated: boolean;
   onboarded: boolean;
+  /** Whether the first-run feature walkthrough has been shown. */
+  tourSeen: boolean;
+  /** The Home "Start here" checklist was dismissed. */
+  firstStepsDismissed: boolean;
   name: string;
   level: Level;
   goals: string[];
@@ -63,6 +67,8 @@ export type AppState = {
 export const initialState: AppState = {
   hydrated: false,
   onboarded: false,
+  tourSeen: false,
+  firstStepsDismissed: false,
   name: '',
   level: 'beginner',
   goals: [],
