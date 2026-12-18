@@ -23,7 +23,7 @@ A gamified vocal-training app for gospel singers of every level. It covers range
 ## Download
 
 **Android:** download the latest APK from **[GitHub Releases](https://github.com/InFynnity8/oris/releases/latest)**.
-The current version is [v1.0.0](https://github.com/InFynnity8/oris/releases/tag/v1.0.0) ([direct APK link](https://github.com/InFynnity8/oris/releases/download/v1.0.0/oris-1.0.0.apk)).
+Each release lists what changed and has the APK (`oris-<version>.apk`) under **Assets**. Older versions are on the [releases page](https://github.com/InFynnity8/oris/releases).
 
 1. Open the link on your Android phone and download `oris-<version>.apk`.
 2. Tap the file. If Android asks, allow installs from your browser or file manager.
