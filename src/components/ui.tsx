@@ -92,7 +92,7 @@ type BlurTarget = RefObject<ComponentRef<typeof View> | null>;
  * Frosted-glass surface: a real blur of whatever scrolls behind it (Android blurs the
  * `target` BlurTargetView), with a translucent theme tint and a hairline edge.
  */
-export function Glass({ target, edge, style, children }: { target?: BlurTarget; edge?: 'top' | 'bottom'; style?: StyleProp<ViewStyle>; children?: ReactNode }) {
+export function Glass({ target, edge, flat, style, children }: { target?: BlurTarget; edge?: 'top' | 'bottom'; flat?: boolean; style?: StyleProp<ViewStyle>; children?: ReactNode }) {
   const c = useTheme();
   const dark = useResolvedScheme() === 'dark';
   return (
@@ -106,12 +106,12 @@ export function Glass({ target, edge, style, children }: { target?: BlurTarget; 
       <BlurView
         style={StyleSheet.absoluteFill}
         intensity={Platform.OS === 'ios' ? 60 : 80}
-        tint={Platform.OS === 'ios' ? (dark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight') : dark ? 'dark' : 'light'}
+        tint={Platform.OS === 'ios' ? (dark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight') : dark ? 'dark' : 'default'}
         blurTarget={target}
         blurMethod="dimezisBlurViewSdk31Plus"
         blurReductionFactor={3}
       />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.background + (dark ? '99' : 'A6') }]} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.background + (flat ? 'FF' : Platform.OS === 'ios' ? (dark ? '99' : 'A6') : dark ? 'E6' : 'F2') }]} />
       {children}
     </View>
   );
@@ -158,7 +158,7 @@ export function Screen({
   };
   const inner = <View style={[styles.contentWidth, contentStyle]}>{children}</View>;
   const headerNode = header ? (
-    <Glass target={target} edge={scrolled ? 'bottom' : undefined} style={[styles.header, { paddingTop: topInset, paddingHorizontal: hPad }]}>
+    <Glass target={target} flat={!scrolled} edge={scrolled ? 'bottom' : undefined} style={[styles.header, { paddingTop: topInset, paddingHorizontal: hPad }]}>
       <View style={[styles.contentWidth, { paddingBottom: Spacing.two }]} onLayout={(e) => setHeaderH(e.nativeEvent.layout.height + topInset)}>
         {typeof header === 'function' ? header(scrolled) : header}
       </View>

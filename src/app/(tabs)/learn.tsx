@@ -114,6 +114,7 @@ export default function LearnScreen() {
   const [selected, setSelected] = useState<string | null>(null);
   const blurTarget = useRef<ComponentRef<typeof View>>(null);
   const [headerH, setHeaderH] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const unitY = useRef<Record<string, number>>({});
   const pathY = useRef<Record<string, number>>({});
@@ -129,7 +130,15 @@ export default function LearnScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <BlurTargetView ref={blurTarget} style={{ flex: 1, backgroundColor: c.background }}>
-      <ScrollView ref={scroller} contentContainerStyle={{ paddingTop: headerH, paddingBottom: 80 }} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        ref={scroller}
+        contentContainerStyle={{ paddingTop: headerH, paddingBottom: 80 }}
+        showsVerticalScrollIndicator={false}
+        scrollEventThrottle={32}
+        onScroll={(e) => {
+          const s = e.nativeEvent.contentOffset.y > 4;
+          if (s !== scrolled) setScrolled(s);
+        }}>
         <View style={{ width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', paddingHorizontal: 16 }}>
           {MODULES.map((mod, mi) => {
             const unlocked = unitUnlocked(state, mod);
@@ -216,7 +225,7 @@ export default function LearnScreen() {
         </View>
       </ScrollView>
       </BlurTargetView>
-      <Glass target={blurTarget} edge="bottom" style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: insets.top, paddingHorizontal: 16 }}>
+      <Glass target={blurTarget} flat={!scrolled} edge={scrolled ? 'bottom' : undefined} style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: insets.top, paddingHorizontal: Spacing.three + 4 }}>
         <View style={{ width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', paddingBottom: 4 }} onLayout={(e) => setHeaderH(e.nativeEvent.layout.height + insets.top)}>
           <TopStats />
         </View>
