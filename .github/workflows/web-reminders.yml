@@ -1,0 +1,25 @@
+name: Web reminders
+
+# Delivers practice reminders to people using the Oris web app (Web Push).
+# Needs two repository secrets: ORIS_WEB_URL (e.g. https://oris.vercel.app) and CRON_SECRET
+# (the same value as the CRON_SECRET environment variable on Vercel). Does nothing until both are set.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send due reminders
+        env:
+          ORIS_WEB_URL: ${{ secrets.ORIS_WEB_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$ORIS_WEB_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Web reminders are not configured; skipping."
+            exit 0
+          fi
+          curl --fail-with-body -sS -H "Authorization: Bearer $CRON_SECRET" "${ORIS_WEB_URL%/}/api/push/cron"

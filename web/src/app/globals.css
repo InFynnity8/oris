@@ -1,0 +1,452 @@
+/* Oris web — base styles for the React Native stand-ins (src/shims) and the app shell. */
+
+@font-face {
+  font-family: 'Ionicons';
+  src: url('/fonts/Ionicons.ttf') format('truetype');
+  font-display: block;
+}
+
+:root {
+  --background: #fbf7ee;
+  --font-display: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-rounded: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: ui-serif, Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --background: #0c0a06;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --background: #0c0a06;
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--background);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* ---------- App shell ---------- */
+
+.shell {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.shell-screen {
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+  min-height: calc(52px + env(safe-area-inset-top));
+  z-index: 20;
+}
+.shell-back {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  flex-shrink: 0;
+}
+button.shell-back:active {
+  opacity: 0.6;
+}
+.shell-title {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shell-tabs {
+  flex-shrink: 0;
+  display: flex;
+  border-top: 1px solid;
+  padding: 6px env(safe-area-inset-right) max(8px, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  z-index: 20;
+}
+.shell-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0 2px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.shell-tab:active {
+  opacity: 0.6;
+}
+
+@media (min-width: 900px) {
+  .shell-tabs {
+    justify-content: center;
+  }
+  .shell-tab {
+    flex: 0 0 120px;
+  }
+}
+
+/* ---------- Install prompt ---------- */
+
+.install {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  z-index: 60;
+  animation: ra-fade-in-up 320ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+.install-icon {
+  border-radius: 11px;
+  flex-shrink: 0;
+}
+.install-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.install-text strong {
+  font-size: 15px;
+}
+.install-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.install-go {
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.install-close {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- React Native primitives ---------- */
+
+.rnv {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-basis: auto;
+  flex-shrink: 0;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0 solid transparent;
+  z-index: 0;
+}
+.rn-box-none {
+  pointer-events: none;
+}
+.rn-box-none > * {
+  pointer-events: auto;
+}
+
+.rnt {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0 solid transparent;
+  font-family: var(--font-display);
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.rnt .rnt {
+  font-size: inherit;
+  font-family: inherit;
+}
+.rnt-fit {
+  white-space: nowrap;
+}
+
+.rnp {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.rnp:focus-visible {
+  outline: 2px solid #f5b820;
+  outline-offset: 2px;
+}
+.rnp-disabled {
+  cursor: default;
+}
+
+.rns {
+  flex: 1 1 0%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.rns-h {
+  flex: 0 0 auto;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.rns-nobar {
+  scrollbar-width: none;
+}
+.rns-nobar::-webkit-scrollbar {
+  display: none;
+}
+.rns-paging {
+  scroll-snap-type: x mandatory;
+}
+.rns-paging > .rns-content > * {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.rns-content {
+  flex-shrink: 0;
+}
+
+.rn-spinner {
+  display: inline-block;
+  border: 3px solid;
+  border-radius: 50%;
+  animation: rn-spin 0.8s linear infinite;
+  align-self: center;
+}
+@keyframes rn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.rn-switch {
+  position: relative;
+  width: 51px;
+  height: 31px;
+  border-radius: 16px;
+  padding: 2px;
+  flex-shrink: 0;
+  transition: background-color 180ms ease;
+}
+.rn-switch-thumb {
+  display: block;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 180ms ease;
+}
+
+.rn-input {
+  font: inherit;
+  font-size: 16px; /* 16px stops iOS zooming into the field */
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  min-width: 0;
+  resize: none;
+  padding: 0;
+}
+.rn-input::placeholder {
+  color: var(--ph, #9c9077);
+}
+
+.rn-modal {
+  position: fixed !important;
+  inset: 0;
+  z-index: 100 !important;
+}
+.rn-modal-fade {
+  animation: ra-fade-in 220ms ease both;
+}
+.rn-modal-slide {
+  animation: ra-slide-in-down 300ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+.rn-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(90px + env(safe-area-inset-bottom));
+  translate: -50% 12px;
+  max-width: min(90vw, 420px);
+  padding: 11px 18px;
+  border-radius: 14px;
+  background: rgba(30, 23, 8, 0.94);
+  color: #f8f1e1;
+  font: 600 14px/1.35 var(--font-display);
+  text-align: center;
+  opacity: 0;
+  transition:
+    opacity 220ms ease,
+    translate 220ms ease;
+  z-index: 200;
+  pointer-events: none;
+}
+.rn-toast-in {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* ---------- Reanimated entering animations ---------- */
+/* Uses the standalone translate/scale properties so an element's own transform is kept. */
+
+.ra-enter {
+  animation-fill-mode: both;
+}
+.ra-fade-in {
+  animation-name: ra-fade-in;
+}
+.ra-fade-in-up {
+  animation-name: ra-fade-in-up;
+}
+.ra-fade-in-down {
+  animation-name: ra-fade-in-down;
+}
+.ra-fade-in-left {
+  animation-name: ra-fade-in-left;
+}
+.ra-fade-in-right {
+  animation-name: ra-fade-in-right;
+}
+.ra-zoom-in {
+  animation-name: ra-zoom-in;
+}
+.ra-slide-in-down {
+  animation-name: ra-slide-in-down;
+}
+.ra-slide-in-up {
+  animation-name: ra-slide-in-up;
+}
+.ra-slide-in-right {
+  animation-name: ra-slide-in-right;
+}
+
+@keyframes ra-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Reanimated's FadeInUp rises from below; FadeInDown drops from above. */
+@keyframes ra-fade-in-up {
+  from {
+    opacity: 0;
+    translate: 0 25px;
+  }
+}
+@keyframes ra-fade-in-down {
+  from {
+    opacity: 0;
+    translate: 0 -25px;
+  }
+}
+@keyframes ra-fade-in-left {
+  from {
+    opacity: 0;
+    translate: -25px 0;
+  }
+}
+@keyframes ra-fade-in-right {
+  from {
+    opacity: 0;
+    translate: 25px 0;
+  }
+}
+@keyframes ra-zoom-in {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+}
+/* SlideInDown enters from the bottom edge (used by bottom sheets). */
+@keyframes ra-slide-in-down {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes ra-slide-in-up {
+  from {
+    translate: 0 -100%;
+  }
+}
+@keyframes ra-slide-in-right {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ra-enter,
+  .rn-modal-fade,
+  .rn-modal-slide {
+    animation-duration: 1ms !important;
+  }
+}

@@ -31,6 +31,13 @@ Each release lists what changed and has the APK (`oris-<version>.apk`) under **A
 
 To update, install the newer APK over the old one. Your progress is kept.
 
+**iPhone, iPad and computers:** use the **Oris web app**. It has the same lessons, tools and progress tracking as the Android app and runs in any modern browser. Install it like an app:
+
+- **iPhone / iPad (Safari):** tap **Share → Add to Home Screen**. Reminders on iPhone need this step (iOS 16.4 or later).
+- **Android / desktop Chrome or Edge:** tap **Install** in the banner, or **Install app** in the browser menu.
+
+See [Web app](#web-app) for how it is built and deployed.
+
 ## Contents
 
 - [Download](#download)
@@ -40,6 +47,7 @@ To update, install the newer APK over the old one. Your progress is kept.
 - [How it works (audio engineering)](#how-it-works-audio-engineering)
 - [Getting started](#getting-started)
 - [Building & releasing](#building--releasing)
+- [Web app](#web-app)
 - [Push notifications](#push-notifications)
 - [Project structure](#project-structure)
 - [Testing](#testing)
@@ -55,7 +63,7 @@ To update, install the newer APK over the old one. Your progress is kept.
 | ⚡ **XP, ranks & daily goals** | Earn XP for lessons, practice minutes and ear training. Climb 7 ranks from *Choir Rookie* to *Gospel Legend*. Pick a daily goal from Casual to Intense |
 | 🔥 **Streaks & quests** | Daily streak, a 7-day activity strip and three daily quests |
 | 🏆 **Achievements** | 16 badges with progress rings and a celebration pop-up when you unlock one |
-| 🎤 **Range test** | Detects your lowest and highest *held* notes and classifies you into one of **6 voice types** |
+| 🎤 **Range test** | Detects your lowest and highest *held* notes and classifies you into one of **6 voice types**. The result is saved, so you can reopen it any time. Share it as text (WhatsApp-ready) or download a one-page **PDF report** with your first and second passaggio (primo and secondo), comfort zone and choir part |
 | 🔥 **Warm-up player** | Piano-guided exercises that climb and descend by semitones within *your* voice type's range |
 | 📈 **Pitch tuner** | Live note, cents gauge and scrolling pitch trail, plus a "match a note" target mode |
 | ⏱️ **Metronome** | Sample-accurate, with tap tempo, 2/4 to 12/8, subdivisions, a 2 & 4 backbeat accent and gospel tempo presets |
@@ -162,7 +170,55 @@ git tag -a v1.0.1 --cleanup=verbatim -F notes.md   # notes.md ends with the http
 git push origin v1.0.1
 ```
 
-The workflow downloads the APK, attaches it as `oris-<version>.apk` and uses the rest of the message as the release notes. It runs on GitHub's own token, so no local GitHub CLI login is needed.
+The workflow downloads the APK, attaches it as `oris-<version>.apk` and uses the rest of the message as the release notes. It runs on GitHub's own token, so no local GitHub CLI login is needed. The last line can be any direct `https://` link to an APK, so a locally built APK works too once it is uploaded somewhere downloadable.
+
+### Building an APK locally
+
+When EAS build minutes run out, build on your own machine (Android SDK + JDK 17–21; on Windows, keep the project on a drive with ~15 GB free):
+
+```bash
+npx expo prebuild -p android          # generates android/ (git-ignored, never edit by hand)
+cd android && ./gradlew assembleRelease
+```
+
+The APK is at `android/app/build/outputs/apk/release/app-release.apk`. To install it over a version from EAS, sign it with the same upload key (download it with `npx eas-cli@latest credentials -p android`) using `apksigner`, and give it a higher `versionCode` than the installed build.
+
+## Web app
+
+The [`web/`](web) folder is a [Next.js](https://nextjs.org) app that runs **the same screens, lessons and logic** as the phone app, so iPhone users and anyone on a computer get the full Oris experience. It is an installable **PWA** (home-screen icon, full-screen, works offline) and deploys to **Vercel**.
+
+**How it works.** `web/scripts/sync-mobile.mjs` copies the mobile source (`src/`) into `web/src/mobile` before every `dev` and `build`. React Native and Expo imports resolve to small browser stand-ins in [`web/src/shims`](web/src/shims) (views, text, scrolling, gradients, SVG, animations, icons, storage, haptics, router). Sound and the microphone use the Web Audio API, so the tuner and range test work in the browser. There is nothing to keep in step by hand: change the app in `src/` and both builds pick it up. Two modules have web versions in [`web/src/overrides`](web/src/overrides): practice reminders (Web Push) and the range PDF (the browser's print dialog, then **Save as PDF**).
+
+```bash
+cd web
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build (every lesson, unit and quiz is pre-rendered)
+npm run lint
+```
+
+**Deploy to Vercel**
+
+1. Import the GitHub repository in Vercel.
+2. Set **Root Directory** to `web`. Keep **Include files outside the root directory in the Build Step** on (the default), because the build copies `../src`.
+3. Deploy. The framework preset (Next.js) and the build command are detected automatically.
+
+**Reminders on the web (optional).** Without any setup, the web app shows the daily reminder while it is open. To send reminders when it is closed (including on iPhone once Oris is on the Home Screen):
+
+1. Run `npx web-push generate-vapid-keys`.
+2. Add an Upstash Redis database from the Vercel Marketplace (it sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`).
+3. Add these environment variables in Vercel, then redeploy:
+
+   | Variable | Value |
+   |---|---|
+   | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | the public key from step 1 |
+   | `VAPID_PRIVATE_KEY` | the private key from step 1 |
+   | `VAPID_SUBJECT` | `mailto:` plus your email, or your site URL |
+   | `CRON_SECRET` | any long random string |
+
+4. In the GitHub repository, add two Actions secrets: `ORIS_WEB_URL` (your Vercel URL) and `CRON_SECRET` (the same value as above). [`.github/workflows/web-reminders.yml`](.github/workflows/web-reminders.yml) then calls `/api/push/cron` every 15 minutes, and each subscriber gets their reminder once a day at their chosen local time. (Vercel's free plan only runs its own cron jobs once a day, so the schedule runs on GitHub Actions.)
+
+**Browser notes.** Progress is stored in the browser (local storage), so it stays on that device and browser. On iPhone, Oris sets the audio session to playback so the ring/silent switch doesn't mute practice sounds (Safari 16.4 and later). The microphone needs HTTPS, which Vercel provides.
 
 ## Push notifications
 
@@ -193,6 +249,13 @@ src/
 ├── lib/                      # pitch (YIN), synth, audio engine, music theory, harmony, gamification, notifications
 ├── state/app-store.tsx       # persisted app state (AsyncStorage) and XP / streak reducer
 └── __tests__/                # unit tests
+web/                          # Next.js web app / PWA (shares src/ through browser shims)
+├── src/app/                  # routes, layout, manifest, push API
+├── src/shell/                # tab bar, header, onboarding gate, install prompt, reminders
+├── src/shims/                # browser versions of React Native and Expo modules
+├── src/overrides/            # web-only versions of lib/notifications and lib/range-pdf
+├── public/sw.js              # service worker: offline cache, push, notification taps
+└── scripts/sync-mobile.mjs   # copies ../src into web/src/mobile before dev/build
 ```
 
 ## Testing

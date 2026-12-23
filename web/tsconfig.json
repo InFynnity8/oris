@@ -1,0 +1,102 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./src/mobile/*"
+      ],
+      "~/*": [
+        "./src/*"
+      ],
+      "react-native": [
+        "./src/shims/react-native.tsx"
+      ],
+      "expo-router": [
+        "./src/shims/expo-router.tsx"
+      ],
+      "expo-linear-gradient": [
+        "./src/shims/expo-linear-gradient.tsx"
+      ],
+      "react-native-safe-area-context": [
+        "./src/shims/safe-area.tsx"
+      ],
+      "expo-blur": [
+        "./src/shims/expo-blur.tsx"
+      ],
+      "react-native-svg": [
+        "./src/shims/svg.tsx"
+      ],
+      "react-native-reanimated": [
+        "./src/shims/reanimated.tsx"
+      ],
+      "expo-keep-awake": [
+        "./src/shims/keep-awake.ts"
+      ],
+      "expo-web-browser": [
+        "./src/shims/web-browser.ts"
+      ],
+      "expo-constants": [
+        "./src/shims/constants.ts"
+      ],
+      "expo-haptics": [
+        "./src/shims/haptics.ts"
+      ],
+      "expo-status-bar": [
+        "./src/shims/status-bar.tsx"
+      ],
+      "expo-splash-screen": [
+        "./src/shims/splash-screen.ts"
+      ],
+      "react-native-gesture-handler": [
+        "./src/shims/gesture-handler.tsx"
+      ],
+      "expo-device": [
+        "./src/shims/device.ts"
+      ],
+      "@expo/vector-icons/Ionicons": [
+        "./src/shims/ionicons.tsx"
+      ],
+      "@react-native-async-storage/async-storage": [
+        "./src/shims/async-storage.ts"
+      ],
+      "expo-audio": [
+        "./src/shims/expo-audio.ts"
+      ],
+      "expo-file-system": [
+        "./src/shims/file-system.ts"
+      ]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}
