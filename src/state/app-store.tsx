@@ -38,6 +38,8 @@ export type AppState = {
   goals: string[];
   voiceType: VoiceTypeId | null;
   range: { low: number; high: number } | null;
+  /** When the range test was last completed (ISO time); its result can be reopened anytime. */
+  rangeTestedAt: string | null;
   completedLessons: string[];
   /** ISO day strings (YYYY-MM-DD) with any practice. */
   practiceDays: string[];
@@ -74,6 +76,7 @@ export const initialState: AppState = {
   goals: [],
   voiceType: null,
   range: null,
+  rangeTestedAt: null,
   completedLessons: [],
   practiceDays: [],
   practiceLog: [],

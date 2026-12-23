@@ -10,8 +10,18 @@ export type VoiceType = {
   high: number;
   /** Where the voice lives most comfortably. */
   tessitura: [number, number];
-  /** Approximate first passaggio (register transition) area. */
+  /** Approximate register transition areas, in words. */
   passaggio: string;
+  /**
+   * First (primo) and second (secondo) passaggio for the most common subtype, after
+   * Richard Miller: The Structure of Singing (1986), Training Tenor Voices (1993) and
+   * Securing Baritone, Bass-Baritone, and Bass Voices (2008). Teaching reference points;
+   * individual voices vary.
+   */
+  primo: number;
+  secondo: number;
+  /** How the passaggi shift across subtypes of this voice type. */
+  passaggioVariants?: string;
   /** Warm-up root note window: patterns start at `warmupStart` and climb to `warmupEnd`. */
   warmupStart: number;
   warmupEnd: number;
@@ -32,7 +42,9 @@ export const VOICE_TYPES: VoiceType[] = [
     low: m('C4'),
     high: m('C6'),
     tessitura: [m('G4'), m('G5')],
-    passaggio: 'around E♭4–F♯4 and again near F5–G5',
+    passaggio: 'primo around E♭4, secondo around F♯5',
+    primo: m('Eb4'),
+    secondo: m('F#5'),
     warmupStart: m('C4'),
     warmupEnd: m('F5'),
     description:
@@ -48,7 +60,10 @@ export const VOICE_TYPES: VoiceType[] = [
     low: m('A3'),
     high: m('A5'),
     tessitura: [m('E4'), m('E5')],
-    passaggio: 'around E4–F4 and D5–E5',
+    passaggio: 'primo around E4–F4, secondo around E5–F5',
+    primo: m('E4'),
+    secondo: m('E5'),
+    passaggioVariants: 'Some mezzos shift nearer F4 and F5.',
     warmupStart: m('A3'),
     warmupEnd: m('D5'),
     description:
@@ -64,7 +79,10 @@ export const VOICE_TYPES: VoiceType[] = [
     low: m('F3'),
     high: m('F5'),
     tessitura: [m('C4'), m('C5')],
-    passaggio: 'around D4–E4 and C5–D5',
+    passaggio: 'primo around G4–A♭4, secondo around D5',
+    primo: m('G4'),
+    secondo: m('D5'),
+    passaggioVariants: 'Contraltos carry chest voice higher than sopranos; the primo can sit at A♭4.',
     warmupStart: m('F3'),
     warmupEnd: m('A4'),
     description:
@@ -80,7 +98,10 @@ export const VOICE_TYPES: VoiceType[] = [
     low: m('C3'),
     high: m('C5'),
     tessitura: [m('G3'), m('G4')],
-    passaggio: 'around D4–F4 (G4–A4 for lighter tenors)',
+    passaggio: 'primo around D4, secondo around G4 (lyric tenor)',
+    primo: m('D4'),
+    secondo: m('G4'),
+    passaggioVariants: 'Light (leggiero) tenors: E♭4 and A♭4. Heavier (spinto, dramatic) tenors: C♯4–C4 and F♯4–F4.',
     warmupStart: m('C3'),
     warmupEnd: m('F4'),
     description:
@@ -96,7 +117,10 @@ export const VOICE_TYPES: VoiceType[] = [
     low: m('A2'),
     high: m('A4'),
     tessitura: [m('D3'), m('D4')],
-    passaggio: 'around B3–D4',
+    passaggio: 'primo around B3, secondo around E4 (lyric baritone)',
+    primo: m('B3'),
+    secondo: m('E4'),
+    passaggioVariants: 'Dramatic (Verdi) baritones: B♭3 and E♭4.',
     warmupStart: m('A2'),
     warmupEnd: m('D4'),
     description:
@@ -112,7 +136,10 @@ export const VOICE_TYPES: VoiceType[] = [
     low: m('E2'),
     high: m('E4'),
     tessitura: [m('A2'), m('A3')],
-    passaggio: 'around A3–C4',
+    passaggio: 'primo around A♭3, secondo around D♭4 (lyric bass)',
+    primo: m('Ab3'),
+    secondo: m('Db4'),
+    passaggioVariants: 'Bass-baritones: A3 and D4. Basso profondo: G3 and C4.',
     warmupStart: m('E2'),
     warmupEnd: m('A3'),
     description:

@@ -62,7 +62,8 @@
           "icon": "./assets/images/notification-icon.png",
           "color": "#F5B820"
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

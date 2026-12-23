@@ -1,7 +1,6 @@
-import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Share, View } from 'react-native';
 import Svg, { Line, Rect, Text as SvgText } from 'react-native-svg';
 
 import { Bullet, Button, Card, GoldTile, IconButton, Ionicons, Row, Screen, SectionHeader, T, useHaptics } from '@/components/ui';
@@ -12,6 +11,9 @@ import { usePitchDetector, type LiveReading } from '@/hooks/use-pitch-detector';
 import { useTheme } from '@/hooks/use-theme';
 import { playOneShot } from '@/lib/audio-engine';
 import { labelToMidi, midiToLabel } from '@/lib/music';
+import { shareRangeReportPdf } from '@/lib/range-pdf';
+import { passaggioLabel } from '@/lib/range-report';
+import { formatTestDate, rangeShareMessage } from '@/lib/range-share';
 import { noteEvents } from '@/lib/synth';
 import { useAppStore, XP } from '@/state/app-store';
 
@@ -54,11 +56,13 @@ export default function RangeTest() {
   const c = useTheme();
   const h = useHaptics();
   const { state, dispatch } = useAppStore();
-  const [phase, setPhase] = useState<Phase>('intro');
-  const [low, setLow] = useState<number | null>(null);
-  const [high, setHigh] = useState<number | null>(null);
+  // A saved result opens straight away, so it can be revisited anytime without retaking the test.
+  const saved = state.range;
+  const [phase, setPhase] = useState<Phase>(saved ? 'result' : 'intro');
+  const [low, setLow] = useState<number | null>(saved?.low ?? null);
+  const [high, setHigh] = useState<number | null>(saved?.high ?? null);
   const hold = useRef<{ midi: number; count: number }>({ midi: 0, count: 0 });
-  const phaseRef = useRef<Phase>('intro');
+  const phaseRef = useRef<Phase>(phase);
   useEffect(() => {
     phaseRef.current = phase;
   }, [phase]);
@@ -85,21 +89,56 @@ export default function RangeTest() {
     if (!listening) await start();
   };
 
-  const finish = () => {
-    stop();
-    h.success();
-    setPhase('result');
-  };
-
   const ranked = low != null && high != null ? classifyRange(low, high) : [];
   const best = ranked[0]?.type;
 
-  const save = () => {
-    if (!best || low == null || high == null) return;
-    dispatch({ type: 'patch', patch: { voiceType: best.id, range: { low, high } } });
-    dispatch({ type: 'awardXp', amount: state.range ? 5 : XP.rangeTest });
-    router.back();
+  /** Saves the result the moment the test ends, so it is never lost. */
+  const finish = () => {
+    stop();
+    h.success();
+    if (low != null && high != null) {
+      const top = classifyRange(low, high)[0]?.type;
+      dispatch({
+        type: 'patch',
+        patch: { range: { low, high }, rangeTestedAt: new Date().toISOString(), ...(state.voiceType ? null : top ? { voiceType: top.id } : null) },
+      });
+      dispatch({ type: 'awardXp', amount: state.range ? 5 : XP.rangeTest });
+    }
+    setPhase('result');
   };
+
+  const useAsVoiceType = () => {
+    if (!best) return;
+    h.success();
+    dispatch({ type: 'patch', patch: { voiceType: best.id } });
+  };
+
+  const share = () => {
+    if (!best || low == null || high == null) return;
+    Share.share({ message: rangeShareMessage({ name: state.name, low, high, type: best, testedAt: state.rangeTestedAt }) }).catch(() => {});
+  };
+
+  const [exporting, setExporting] = useState(false);
+  const exportPdf = async () => {
+    if (!best || low == null || high == null || exporting) return;
+    setExporting(true);
+    try {
+      const alsoFits = ranked[1] && ranked[0].score - ranked[1].score < 4 ? ranked[1].type : null;
+      await shareRangeReportPdf({ name: state.name, low, high, type: best, alsoFits, testedAt: state.rangeTestedAt, a4: state.settings.a4 });
+    } catch (e) {
+      console.warn('PDF export failed', e);
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const retake = () => {
+    setLow(null);
+    setHigh(null);
+    hold.current = { midi: 0, count: 0 };
+    setPhase('intro');
+  };
+  const testedOn = formatTestDate(state.rangeTestedAt);
 
   const capture = phase === 'low' ? low : high;
   const setCapture = phase === 'low' ? setLow : setHigh;
@@ -111,7 +150,12 @@ export default function RangeTest() {
         phase === 'intro' ? (
           <Button title="Start the test" icon="mic" onPress={() => begin('low')} />
         ) : phase === 'result' ? (
-          best ? <Button title={`Save as ${best.name}`} icon="checkmark-circle" onPress={save} /> : undefined
+          best ? (
+            <View style={{ gap: 10 }}>
+              {state.voiceType !== best.id ? <Button title={`Set ${best.name} as my voice type`} icon="checkmark-circle" onPress={useAsVoiceType} /> : null}
+              <Button title="Share my result" icon="share-social" variant={state.voiceType !== best.id ? 'secondary' : 'gold'} onPress={share} />
+            </View>
+          ) : undefined
         ) : (
           <Button
             title={phase === 'low' ? 'Next: highest note' : 'See my result'}
@@ -220,6 +264,11 @@ export default function RangeTest() {
             <T variant="subheading" tone="secondary" style={{ marginTop: 4 }}>
               Range {midiToLabel(low)} – {midiToLabel(high)} · {high - low} semitones ({((high - low) / 12).toFixed(1)} oct)
             </T>
+            {testedOn ? (
+              <T variant="caption" tone="tertiary" style={{ marginTop: 6 }}>
+                Saved · tested {testedOn}
+              </T>
+            ) : null}
           </Card>
 
           <Card style={{ marginTop: Spacing.three }}>
@@ -229,7 +278,9 @@ export default function RangeTest() {
           <SectionHeader title={`About the ${best.name}`} />
           <T>{best.description}</T>
           <Bullet>Comfort zone (tessitura): {midiToLabel(best.tessitura[0])} – {midiToLabel(best.tessitura[1])}</Bullet>
-          <Bullet>Register shift: {best.passaggio}</Bullet>
+          <Bullet>First passaggio (primo): around {passaggioLabel(best.primo)}</Bullet>
+          <Bullet>Second passaggio (secondo): around {passaggioLabel(best.secondo)}</Bullet>
+          {best.passaggioVariants ? <Bullet>{best.passaggioVariants}</Bullet> : null}
           <Bullet>Choir: {best.choirPart}</Bullet>
           <Bullet>In gospel: {best.gospelRole}</Bullet>
           <Bullet>Listen to: {best.listenTo.join(', ')}</Bullet>
@@ -241,7 +292,15 @@ export default function RangeTest() {
             </Card>
           ) : null}
 
-          <Button style={{ marginTop: Spacing.three }} variant="ghost" title="Retake the test" onPress={() => { setLow(null); setHigh(null); setPhase('intro'); }} />
+          <Button
+            style={{ marginTop: Spacing.three }}
+            variant="secondary"
+            icon="document-text"
+            title={exporting ? 'Preparing PDF…' : 'Download PDF report'}
+            disabled={exporting}
+            onPress={exportPdf}
+          />
+          <Button style={{ marginTop: Spacing.two }} variant="ghost" title="Retake the test" icon="refresh" onPress={retake} />
         </>
       )}
 

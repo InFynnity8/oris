@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, useNavigationContainerRef } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -16,25 +16,68 @@ import { AppStoreProvider, useAppStore } from '@/state/app-store';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-function useNotificationDeepLinks() {
+/** Notification taps already acted on, so a response is never replayed on a later mount. */
+const handledResponses = new Set<string>();
+
+/**
+ * Opens the screen a tapped reminder points to. A tap can cold-start the app, so this
+ * waits until saved state has loaded (the navigator is only rendered then) and the root
+ * navigator reports ready. Navigating any earlier sends React Navigation into an update
+ * loop that crashes the app the moment it opens.
+ */
+function useNotificationDeepLinks(enabled: boolean) {
+  const navigation = useNavigationContainerRef();
   useEffect(() => {
-    if (Platform.OS === 'web') return;
-    const open = (n: Notifications.Notification) => {
+    if (Platform.OS === 'web' || !enabled) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let sub: { remove: () => void } | undefined;
+
+    const open = (response: Notifications.NotificationResponse) => {
+      const n = response.notification;
+      const id = `${n.request.identifier}:${n.date}`;
+      if (handledResponses.has(id)) return;
+      handledResponses.add(id);
+      try {
+        Notifications.clearLastNotificationResponse();
+      } catch {}
       const url = n.request.content.data?.url;
-      if (typeof url === 'string') router.push(url as never);
+      if (typeof url !== 'string' || !url.startsWith('/') || url === '/') return;
+      setTimeout(() => {
+        if (cancelled) return;
+        try {
+          router.navigate(url as never);
+        } catch (e) {
+          console.warn('Could not open notification link', e);
+        }
+      }, 250);
     };
-    const last = Notifications.getLastNotificationResponse();
-    if (last) open(last.notification);
-    const sub = Notifications.addNotificationResponseReceivedListener((r) => open(r.notification));
-    return () => sub.remove();
-  }, []);
+
+    const start = () => {
+      if (cancelled) return;
+      if (!navigation.isReady()) {
+        timer = setTimeout(start, 100);
+        return;
+      }
+      const last = Notifications.getLastNotificationResponse();
+      if (last) open(last);
+      sub = Notifications.addNotificationResponseReceivedListener(open);
+    };
+    start();
+
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+      sub?.remove();
+    };
+  }, [enabled, navigation]);
 }
 
 function RootNavigator() {
   const { state, dispatch } = useAppStore();
   const scheme = useResolvedScheme();
   const c = Colors[scheme];
-  useNotificationDeepLinks();
+  useNotificationDeepLinks(state.hydrated && state.onboarded);
 
   useEffect(() => {
     if (!state.hydrated) return;
