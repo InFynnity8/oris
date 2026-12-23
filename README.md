@@ -170,7 +170,7 @@ git tag -a v1.0.1 --cleanup=verbatim -F notes.md   # notes.md ends with the http
 git push origin v1.0.1
 ```
 
-The workflow downloads the APK, attaches it as `oris-<version>.apk` and uses the rest of the message as the release notes. It runs on GitHub's own token, so no local GitHub CLI login is needed. The last line can be any direct `https://` link to an APK, so a locally built APK works too once it is uploaded somewhere downloadable.
+The workflow downloads the APK, attaches it as `oris-<version>.apk` and uses the rest of the message as the release notes. It runs on GitHub's own token, so no local GitHub CLI login is needed. The link can be any direct `https://…apk` URL on its own line, so a locally built APK works too once it is uploaded somewhere downloadable.
 
 ### Building an APK locally
 

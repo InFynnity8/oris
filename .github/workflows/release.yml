@@ -1,9 +1,10 @@
 name: Release
 
 # Push an annotated tag such as v1.0.0 to publish a GitHub release.
-# The tag message is the release body; a line holding the EAS artifact URL
-# (https://expo.dev/artifacts/...apk) is removed from the body, downloaded and
-# attached to the release as oris-<version>.apk.
+# The tag message is the release body. A line holding a direct APK link (an EAS
+# artifact such as https://expo.dev/artifacts/...apk, or any https://...apk URL for
+# a locally built APK) is removed from the body, downloaded and attached to the
+# release as oris-<version>.apk.
 
 on:
   push:
@@ -26,13 +27,13 @@ jobs:
           git fetch --force --tags origin
           TAG="${GITHUB_REF_NAME}"
           git for-each-ref "refs/tags/${TAG}" --format='%(contents)' > tag-message.txt
-          grep -Eo 'https://expo\.dev/artifacts/[^[:space:]]+\.apk' tag-message.txt | head -n1 > apk-url.txt || true
-          grep -Ev 'https://expo\.dev/artifacts/' tag-message.txt | sed '/^-----BEGIN PGP SIGNATURE-----/,$d' > notes.md
+          grep -Eo '^[[:space:]]*https://[^[:space:]]+\.apk[[:space:]]*$' tag-message.txt | tail -n1 | tr -d '[:space:]' > apk-url.txt || true
+          grep -Ev '^[[:space:]]*https://[^[:space:]]+\.apk[[:space:]]*$' tag-message.txt | sed '/^-----BEGIN PGP SIGNATURE-----/,$d' > notes.md
 
-      - name: Download APK from EAS
+      - name: Download APK
         run: |
           URL="$(cat apk-url.txt)"
-          if [ -z "$URL" ]; then echo "No EAS APK URL in the tag message" >&2; exit 1; fi
+          if [ -z "$URL" ]; then echo "No APK link (a line holding https://...apk) in the tag message" >&2; exit 1; fi
           curl -fL --retry 3 -o "oris-${GITHUB_REF_NAME#v}.apk" "$URL"
           ls -lh *.apk
 
