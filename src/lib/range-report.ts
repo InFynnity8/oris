@@ -43,7 +43,10 @@ export function rangeReportHtml(r: RangeReportInput): string {
     </div>`;
   }).join('');
 
-  const ticks = [36, 48, 60, 72, 84].map((m) => `<span style="left:${pct(m)}%">${midiToLabel(m)}</span>`).join('');
+  // The last label is right-aligned so "C6" isn't cut off at the chart's edge.
+  const ticks = [36, 48, 60, 72, 84]
+    .map((m, i, all) => `<span style="left:${pct(m)}%${i === all.length - 1 ? ';transform:translateX(-100%)' : ''}">${midiToLabel(m)}</span>`)
+    .join('');
 
   return `<!DOCTYPE html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Vocal range report · ${who}</title>
