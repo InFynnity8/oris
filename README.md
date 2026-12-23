@@ -15,6 +15,7 @@ A gamified vocal-training app for gospel singers of every level. It covers range
 ![License](https://img.shields.io/badge/license-MIT-F5B820)
 
 [![Download for Android](https://img.shields.io/github/v/release/InFynnity8/oris?label=Download%20APK&logo=android&logoColor=1E1708&color=F5B820&style=for-the-badge)](https://github.com/InFynnity8/oris/releases/latest)
+[![Open the web app](https://img.shields.io/badge/iPhone_%26_web-Open_Oris-F5B820?logo=safari&logoColor=1E1708&style=for-the-badge)](https://oris-chorans.vercel.app)
 
 </div>
 
@@ -31,7 +32,7 @@ Each release lists what changed and has the APK (`oris-<version>.apk`) under **A
 
 To update, install the newer APK over the old one. Your progress is kept.
 
-**iPhone, iPad and computers:** use the **Oris web app**. It has the same lessons, tools and progress tracking as the Android app and runs in any modern browser. Install it like an app:
+**iPhone, iPad and computers:** open the **Oris web app** at **[oris-chorans.vercel.app](https://oris-chorans.vercel.app)**. It has the same lessons, tools and progress tracking as the Android app and runs in any modern browser. Install it like an app:
 
 - **iPhone / iPad (Safari):** tap **Share → Add to Home Screen**. Reminders on iPhone need this step (iOS 16.4 or later).
 - **Android / desktop Chrome or Edge:** tap **Install** in the banner, or **Install app** in the browser menu.
